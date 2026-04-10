@@ -7,7 +7,10 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hoka'),
+        title: const Text(
+          'Door Bell',
+          style: TextStyle(color: Colors.white),
+        ),
         centerTitle: false,
       ),
       body: Builder(

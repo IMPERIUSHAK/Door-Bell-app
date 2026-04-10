@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_manager/firebase_manager.dart';
+import 'package:my_badge_sample/home_page.dart';
+import 'package:my_badge_sample/login_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:developer' as developer;
 class LoginPage extends StatefulWidget{
   const LoginPage({super.key});
@@ -10,12 +12,48 @@ class _LoginPageState extends State<LoginPage>{
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  void SignIn(){
+  void signIn(){
 
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
-    developer.log('$email: $password');
+    LoginService.signIn(email, password, (success, error){
+      if (success) {
+
+        developer.log('Logged in ${LoginService.currentUser?.email}');
+
+        Navigator.pushReplacement(
+          context,
+          PageRouteBuilder(
+            transitionDuration: Duration(milliseconds: 500),
+            pageBuilder: (context, animation, secondaryAnimation) => const HomePage(),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            },
+          ),
+        );
+      } else {
+        developer.log('Error: $error');
+      }
+    });
+
+  }
+
+  void createUser(){
+
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+
+    LoginService.createUser(email, password, (success, error){
+      if (success) {
+        developer.log('New user with email ${LoginService.currentUser?.email} created');
+      } else{
+        developer.log('Error: $error');
+      }
+    });
   }
 
   @override
@@ -91,7 +129,7 @@ class _LoginPageState extends State<LoginPage>{
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white
                       ),
-                      onPressed: () { developer.log('Create new account');},
+                      onPressed: createUser,
                       child: Text(
                         'Create new account',
                         style: TextStyle(color: Colors.green),
@@ -108,7 +146,7 @@ class _LoginPageState extends State<LoginPage>{
                         backgroundColor: Colors.green,
                         //side: BorderSide(color: Color(0xFF1A1A2E))
                       ),
-                      onPressed: () { developer.log('Sign in method');},
+                      onPressed: signIn,
                       child: Text(
                         'Sign-in',
                         style: TextStyle(color: Colors.white),
